@@ -188,6 +188,11 @@ let savedTheme=null;try{savedTheme=localStorage.getItem('theme')}catch(e){}
 applyTheme(savedTheme);
 el('thm').addEventListener('click',()=>{const m=el('thm').dataset.dark==='true'?'light':'dark';applyTheme(m);try{localStorage.setItem('theme',m)}catch(e){}});
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!root.getAttribute('data-theme'))applyTheme(null)})}catch(e){}
+// เปิดลิงก์ภายนอกในแท็บใหม่เสมอ (ถ้าเบราว์เซอร์บล็อกแท็บใหม่ จะเปิดในหน้าบนสุดแทน ไม่เด้งกลับหน้าเดิม)
+document.addEventListener('click',e=>{const a=e.target.closest('a[target="_blank"]');if(!a||!a.href)return;e.preventDefault();
+ let w=null;try{w=window.open(a.href,'_blank')}catch(_){}
+ if(w){try{w.opener=null}catch(_){}return}
+ try{(window.top||window).location.assign(a.href)}catch(_){try{location.assign(a.href)}catch(__){}}});
 render();load();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')el('modal').hidden=true});
 </script>
