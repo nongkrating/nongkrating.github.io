@@ -125,7 +125,7 @@ function render(){const all=data.filter(live_).sort(sortF);
  el('dests').innerHTML=['all',...ds].map(k=>`<button class="chip" data-d="${esc(k)}" aria-pressed="${dest===k}">${k==='all'?'ทั้งหมด':esc(k)}</button>`).join('');
  const base=all.filter(f).filter(i=>cat==='all'||i.cat===cat);let h='';
  if(dest==='all')h=base.map(card).join('');else{const p=base.filter(i=>i.d.includes(dest)),s=base.filter(i=>!i.d.includes(dest)&&i.d.includes('ทั่วโลก'));
-  h=(p.length?`<h2>โค้ดสำหรับ${esc(dest)} (${p.length})</h2>`+p.map(card).join(''):'')+(s.length?`<h2>โค้ดทั่วโลก ใช้กับทริป${esc(dest)}ได้ด้วย (${s.length})</h2><p class="hint">ไม่ได้เจาะจงประเทศ แต่ใช้กับโรงแรม ทัวร์ กิจกรรมได้</p>`+s.map(card).join(''):'')}
+  h=(p.length?`<h2>โค้ดสำหรับ${esc(dest)} (${p.length})</h2>`+p.map(card).join(''):'')+(s.length?`<h2>โค้ดทั่วโลก ใช้กับทริป${esc(dest)}ได้ด้วย (${s.length})</h2><p class="hint">ไม่เจาะจงประเทศ </p>`+s.map(card).join(''):'')}
  el('list').innerHTML=h||(data.length?'<div class="empty">ไม่พบโค้ดในหมวดนี้<br>ลองกด “ทั้งหมด” หรือเลือกตัวกรองอื่นดูนะ</div>':'<div class="empty">'+(err?esc(err)+'<br>กด 🔄 รีเฟรชเพื่อลองใหม่':'กำลังโหลดโค้ดจากชีต...')+'</div>');
  el('stat').textContent=live?`🟢 ข้อมูลสดจาก Google Sheet · ${at.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}`:(data.length?'🟠 เชื่อมชีตไม่ได้ แสดงข้อมูลที่โหลดไว้ล่าสุด':'🔴 '+(err||'กำลังโหลดจากชีต...'))}
 const el=id=>document.getElementById(id);
