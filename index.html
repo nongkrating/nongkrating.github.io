@@ -164,7 +164,7 @@ function openCmp(){const it=cmp.map(c=>data.find(x=>x.code===c)).filter(Boolean)
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');
  if(x){const c=x.dataset.x,k=cmp.indexOf(c);if(k>=0)cmp.splice(k,1);else if(cmp.length>=3){say('เทียบได้สูงสุด 3 โค้ด');return}else cmp.push(c);x.setAttribute('aria-pressed',cmp.includes(c));x.textContent=cmp.includes(c)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด';bar()}
  else if(e.target.closest('#copen'))openCmp();else if(e.target.closest('#cclr')){cmp=[];render();bar()}else if(e.target.closest('#mclose')||e.target===el('modal'))el('modal').hidden=true});
-const SOCIAL=[['Linktree','https://linktr.ee/nongkrating.boktor'],['Lemon8','https://s.lemon8-app.com/al/GgNQwxpwhy'],['TikTok','https://www.tiktok.com/@nongkrating.boktor?is_from_webapp=1&sender_device=pc'],['Blockdit','https://www.blockdit.com/nongkrating.boktor'],['LINE OpenChat','https://line.me/ti/g2/QNkQa1i516yTTSg3RHo6fNDdMvEa-DGQXu_rcA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default']];
+const SOCIAL=[['Lemon8','https://s.lemon8-app.com/al/GgNQwxpwhy'],['TikTok','https://www.tiktok.com/@nongkrating.boktor?is_from_webapp=1&sender_device=pc'],['Blockdit','https://www.blockdit.com/nongkrating.boktor'],['LINE OpenChat','https://line.me/ti/g2/QNkQa1i516yTTSg3RHo6fNDdMvEa-DGQXu_rcA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default']];
 el_soc();function el_soc(){document.getElementById('soc').innerHTML=SOCIAL.map(x=>'<a class="sb" href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>').join('')}
 render();load();
 </script>
