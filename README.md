@@ -1,2 +1,0 @@
-# nongkrating.github.io
-Promotion
