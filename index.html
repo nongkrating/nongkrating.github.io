@@ -58,7 +58,12 @@ h2{font-size:18px;margin:22px 0 4px}
 @media(min-width:1040px){.wrap{max-width:1180px}#list{grid-template-columns:repeat(3,minmax(0,1fr))}.follow{max-width:640px;margin-left:auto;margin-right:auto}}
 @media(hover:hover){.card:hover{border-color:var(--pri);box-shadow:0 4px 14px rgba(31,42,55,.08)}.go:hover,.cb:hover,.copy:hover{filter:brightness(1.12)}.tab:hover,.chip:hover,.cmp:hover,.sb:hover{border-color:var(--pri)}}
 @media(max-width:360px){.tab{padding:0 10px;font-size:14px}.code b{font-size:16px}.copy{min-width:84px}}
-#thm{margin-left:auto;min-height:40px;font-size:14px;padding:0 12px;white-space:nowrap}.empty{text-align:center;padding:32px 12px;color:var(--mute)}
+#thm{margin-left:auto;min-height:40px;font-size:14px;padding:0 12px;white-space:nowrap}.dbg{font:12px/1.4 monospace;word-break:break-all;color:var(--mute);margin-top:8px;padding:6px 8px;border:1px dashed var(--line);border-radius:8px}
+.adv{margin:14px 0 0;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--rose);border-radius:16px}.adv>summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:52px;font-weight:700;font-size:16px;color:var(--ink);display:flex;flex-direction:column;justify-content:center}.adv>summary::-webkit-details-marker{display:none}.adv>summary span{font-weight:400;font-size:14px;color:var(--mute)}.adv[open]>summary{border-bottom:1px solid var(--line)}
+#advBody{padding:2px 14px 14px}.ag{font-weight:600;font-size:14px;color:var(--mute);margin:12px 0 6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .chip{flex:none}
+.pi{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--bg)}.pi h4{margin:0 0 4px;font-size:15px;color:var(--rose)}.pi .t{font-weight:700;line-height:1.4;margin:4px 0 8px}.pi .code{margin-bottom:8px}.pi .sum{margin:0 0 8px;padding:8px 10px;font-size:14px}.alt{font-size:14px;color:var(--mute);margin-top:8px}.alt .chip{min-height:36px;font-size:13px;padding:0 10px;margin:4px 6px 0 0}.pnote{font-size:13px;color:var(--mute);margin-top:12px}.pbtn{margin-top:12px}
+@media(min-width:680px){#advBody .plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pi{margin-top:0}}
+.empty{text-align:center;padding:32px 12px;color:var(--mute)}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:16px;transition:.2s;pointer-events:none;z-index:20;max-width:90%;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 footer{color:var(--mute);font-size:14px;text-align:center;margin-top:20px}
@@ -80,6 +85,7 @@ footer{max-width:640px;margin:24px auto 0}
   <div class="row" id="tabs" role="group" aria-label="ประเภทโค้ด"></div>
 </header>
 <main>
+  <details class="adv" id="adv"><summary>🧳 ให้ช่วยจัดเซ็ตโค้ดประหยัดทริป<span>เลือกปลายทาง + สิ่งที่ต้องการ แล้วสรุปให้ว่าควรใช้โค้ดไหน</span></summary><div id="advBody"></div></details>
   <div class="filters"><div class="lbl">ประเภทโค้ด</div><div class="row" id="cats"></div><div class="lbl">ไปเที่ยวที่ไหน?</div><div class="row" id="dests"></div></div>
   <p class="stat"><span id="stat"></span> <button class="chip" id="ref">🔄 รีเฟรช</button></p>
   <div id="note" class="note" hidden></div>
@@ -110,9 +116,11 @@ const isBig=t=>Math.max(0,...[...t.matchAll(/(\d+)\s*%/g)].map(m=>+m[1]))>=10||/
 function mk(o){const e=pd(o.exp,1),s=pd(o.start,0);return{...o,days:e?Math.ceil((e-now)/MS):null,since:s?Math.floor((now-s)/MS):null,startD:s,
  d:[...new Set(o.d.flatMap(x=>PARENT[x]?[x,PARENT[x]]:[x]))]}}
 function csv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==','){r.push(c);c=''}else if(h=='\n'||h=='\r'){if(h=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';R.push(r);r=[]}else c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
+const DEBUG=/[?&]debug\b/.test(location.search);
+function okLink(u){u=(u||'').trim();if(!/^https:\/\//.test(u))return '';try{const a=new URL(u),b=new URL(location.href);if(a.origin===b.origin&&a.pathname===b.pathname)return ''}catch(e){return ''}return u}
 function build(o){const info=(o.info||'').replace(/[【】]/g,'').replace(/\s+/g,' ').trim(),cond=(o.cond||'').replace(/<br\s*\/?>/g,' ').replace(/\s+/g,' ').trim(),brand=(o.brand||'').trim(),
  dst=(o.dest||'').split(/[,،/、]+/).map(x=>x.trim()).filter(Boolean),ct=(o.cat||'').trim();
- return mk({brand,code:String(o.code).trim(),title:info,info:'',cond,exp:o.exp||'',start:o.start||'',link:/^https:\/\//.test((o.link||'').trim())?o.link.trim():'',cat:ct?normCat(ct):inferCat(info),d:dst.length?dst:inferDest(info+' '+brand+' '+cond.slice(0,200)),big:isBig(info)})}
+ return mk({brand,code:String(o.code).trim(),title:info,info:'',cond,exp:o.exp||'',start:o.start||'',link:okLink(o.link),rawLink:(o.link||'').trim(),cat:ct?normCat(ct):inferCat(info),d:dst.length?dst:inferDest(info+' '+brand+' '+cond.slice(0,200)),big:isBig(info)})}
 // อ่านจาก CSV ของชีตสาธารณะ: ลิงก์มาจากคอลัมน์ I (ลำดับที่ 9) เสมอ
 function fromSheet(rows){const h=rows.findIndex(r=>r.some(x=>/รหัสโปรโมชั่น/.test(x)));if(h<0)throw new Error('no header');
  const H=rows[h],ix=k=>H.findIndex(x=>x.includes(k)),c={b:ix('แบรนด์'),code:ix('รหัสโปรโมชั่น'),info:ix('ข้อมูลส่วนลด'),cond:ix('เงื่อนไข'),exp:ix('ใช้ได้ถึง'),cat:ix('หมวด'),dest:ix('จุดหมาย'),start:ix('วันเริ่ม')};
@@ -130,8 +138,9 @@ function card(i){const nw=i.since!==null&&i.since>=0&&i.since<=NEW_DAYS,fut=i.st
 ${nw?'<span class="badge n">✨ มาใหม่</span>':''}${fut?`<span class="badge w">เริ่ม ${i.startD.getDate()}/${i.startD.getMonth()+1}</span>`:''}
 <h3>${esc(i.title)}</h3>${i.info?`<p>${esc(i.info)}</p>`:''}${i.cond?`<details><summary>ดูเงื่อนไข</summary>${esc(i.cond)}</details>`:''}
 <div class="code"><div><small>รหัสส่วนลด</small><b>${esc(i.code)}</b></div><button class="copy" data-c="${esc(i.code)}">คัดลอกโค้ด</button></div>
-${i.link?'<a class="go" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>'}<button class="cmp" data-x="${esc(i.code)}" aria-pressed="${cmp.includes(i.code)}">${cmp.includes(i.code)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด'}</button></article>`}
+${i.link?'<a class="go" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>'}${DEBUG?'<div class="dbg">link: '+esc(i.rawLink||'(ว่าง)')+(i.link?'':' → ถูกปฏิเสธ')+'</div>':''}<button class="cmp" data-x="${esc(i.code)}" aria-pressed="${cmp.includes(i.code)}">${cmp.includes(i.code)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด'}</button></article>`}
 function render(){const all=data.filter(live_).sort(sortF);
+ advRender();
  const f=TABS.find(t=>t[0]===tab)[2],cats=[...new Set(all.map(i=>i.cat))].sort((a,b)=>(CATS.indexOf(a)+1||99)-(CATS.indexOf(b)+1||99));
  const cnt={};all.forEach(i=>i.d.forEach(x=>cnt[x]=(cnt[x]||0)+1));const ds=Object.keys(cnt).filter(x=>x!=='ทั่วโลก').sort((a,b)=>cnt[b]-cnt[a]);
  if(cat!=='all'&&!cats.includes(cat))cat='all';if(dest!=='all'&&!ds.includes(dest))dest='all';
@@ -154,9 +163,9 @@ async function load(){el('stat').textContent='กำลังโหลดจา�
  render()}
 const toast=el('toast');let tt;
 function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),2200)}
-async function copy(c,b){let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
+async function copy(c,b,m){const o=b.textContent;let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
  if(!ok){try{const t=document.createElement('textarea');t.value=c;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e){}}
- say(ok?`คัดลอกโค้ด ${c} แล้ว ✓ นำไปวางตอนชำระเงิน`:`กดค้างที่โค้ด ${c} เพื่อคัดลอก`);if(ok){b.textContent='คัดลอกแล้ว ✓';setTimeout(()=>b.textContent='คัดลอกโค้ด',1800)}}
+ say(ok?(m||`คัดลอกโค้ด ${c} แล้ว ✓ นำไปวางตอนชำระเงิน`):`กดค้างที่โค้ด ${c} เพื่อคัดลอก`);if(ok){b.textContent='คัดลอกแล้ว ✓';setTimeout(()=>b.textContent=o,1800)}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),d=e.target.closest('[data-d]'),k=e.target.closest('[data-k]'),c=e.target.closest('[data-c]');
  if(t){tab=t.dataset.t;render()}else if(d){dest=d.dataset.d;render()}else if(k){cat=k.dataset.k;render()}else if(c)copy(c.dataset.c,c);else if(e.target.closest('#ref'))load()});
 
@@ -193,6 +202,43 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[target="_blank
  let w=null;try{w=window.open(a.href,'_blank')}catch(_){}
  if(w){try{w.opener=null}catch(_){}return}
  try{(window.top||window).location.assign(a.href)}catch(_){try{location.assign(a.href)}catch(__){}}});
+
+// ===== ผู้ช่วยจัดเซ็ตโค้ดประหยัดทริป =====
+const AV={dest:'',cats:new Set(),cards:new Set(),old:false};
+const isNew=i=>/ลูกค้าใหม่|ครั้งแรก|first/i.test(i.title+' '+i.cond);
+const CARDS=[['SCB PLANET',/scb\s*planet/i],['ttb',/\bttb\b/i]];
+const needCard=i=>CARDS.filter(c=>c[1].test(i.title+' '+i.cond)).map(c=>c[0]);
+function score(i){const f=facts(i);let v=f.pct;if(v==null){const m=i.title.match(/(\d[\d,]*)\s*(?:\.-|บาท|THB)/);v=m?Math.min(15,+m[1].replace(/,/g,'')/100):0}return v+(i.d.includes(AV.dest)?3:0)}
+function pool(c){return data.filter(live_).filter(i=>i.cat===c&&(i.d.includes(AV.dest)||i.d.includes('ทั่วโลก'))&&!(i.startD&&i.startD>now)&&needCard(i).every(k=>AV.cards.has(k))&&(!AV.old||!isNew(i))).sort((a,b)=>score(b)-score(a)||(a.days??9999)-(b.days??9999))}
+function plan(){return[...AV.cats].map(c=>({c,p:pool(c)}))}
+function planText(){return'แผนโค้ดประหยัดทริป '+(AV.dest==='ทั่วโลก'?'':AV.dest)+'\n'+plan().map(x=>x.p[0]?x.c+': '+x.p[0].code+' ('+x.p[0].brand+')':x.c+': -').join('\n')}
+function advRender(){const all=data.filter(live_),T=el('advBody');if(!all.length){T.innerHTML='<p class="hint">รอข้อมูลจากชีตสักครู่...</p>';return}
+ const cnt={};all.forEach(i=>i.d.forEach(x=>cnt[x]=(cnt[x]||0)+1));const ds=Object.keys(cnt).filter(x=>x!=='ทั่วโลก').sort((a,b)=>cnt[b]-cnt[a]);
+ const cats=[...new Set(all.map(i=>i.cat))].sort((a,b)=>(CATS.indexOf(a)+1||99)-(CATS.indexOf(b)+1||99)),cards=[...new Set(all.flatMap(needCard))];
+ [...AV.cats].forEach(c=>{if(!cats.includes(c))AV.cats.delete(c)});
+ const ch=(a,v,on,t)=>`<button class="chip" ${a}="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
+ let h='<div class="ag">1) ไปเที่ยวที่ไหน? (เลือก 1 ที่)</div><div class="chips">'+[...ds,'ทั่วโลก'].map(d=>ch('data-ad',d,AV.dest===d,d==='ทั่วโลก'?'ที่อื่น ๆ':d)).join('')+'</div>'
+  +'<div class="ag">2) ต้องการโค้ดอะไรบ้าง? (เลือกได้หลายข้อ)</div><div class="chips">'+cats.map(c=>ch('data-ac',c,AV.cats.has(c),c)).join('')+'</div>';
+ h+='<div class="ag">3) เงื่อนไขของคุณ (ไม่เลือก = ไม่มีบัตร / เป็นลูกค้าใหม่)</div><div class="chips">'+cards.map(c=>ch('data-ak',c,AV.cards.has(c),'มีบัตร '+c)).join('')+ch('data-ak','__old',AV.old,'เคยจองกับเจ้านี้แล้ว (ไม่ใช่ลูกค้าใหม่)')+'</div>';
+ if(!AV.dest||!AV.cats.size){h+='<p class="hint" style="margin-top:14px">เลือกปลายทางและสิ่งที่ต้องการ แล้วแผนจะขึ้นตรงนี้</p>';T.innerHTML=h;return}
+ const pl=plan();h+='<div class="ag">แผนที่แนะนำ'+(AV.dest==='ทั่วโลก'?'':' · '+esc(AV.dest))+'</div><div class="plan">';
+ pl.forEach(({c,p})=>{if(!p.length){h+=`<div class="pi"><h4>${esc(c)}</h4><div class="alt" style="margin:0">ยังไม่มีโค้ดที่ตรงเงื่อนไขตอนนี้</div></div>`;return}
+  const b=p[0],combo=p.slice(1).filter(o=>(b.title+' '+b.cond).toLowerCase().includes(o.code.toLowerCase())||(o.title+' '+o.cond).toLowerCase().includes(b.code.toLowerCase())),alts=p.slice(1,4);
+  h+=`<div class="pi"><h4>${esc(c)}</h4><div><span class="brand">${esc(b.brand)}</span> ${badge(b)}</div><div class="t">${esc(b.title)}</div>`
+   +(b.days!==null&&b.days<=SOON_DAYS?'<div class="sum w">⚠️ ใกล้หมดอายุ ควรจองก่อน</div>':'')
+   +(isNew(b)?'<div class="sum">🆕 โค้ดนี้สำหรับลูกค้าใหม่ / จองครั้งแรกเท่านั้น</div>':'')
+   +(combo.length?`<div class="sum">🔗 อาจใช้ซ้อนกับ <b>${combo.map(o=>esc(o.code)).join(', ')}</b> ได้ (เงื่อนไขอ้างถึงกัน) ตรวจเงื่อนไขก่อนใช้</div>`:'')
+   +`<div class="code"><div><small>รหัสส่วนลด</small><b>${esc(b.code)}</b></div><button class="copy" data-c="${esc(b.code)}">คัดลอกโค้ด</button></div>`
+   +(b.link?'<a class="go" href="'+esc(b.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>')
+   +(b.cond?`<details><summary>ดูเงื่อนไข</summary>${esc(b.cond)}</details>`:'')
+   +(alts.length?'<div class="alt">ตัวเลือกอื่น: '+alts.map(o=>`<button class="chip" data-c="${esc(o.code)}" title="${esc(o.title)}">${esc(o.code)}</button>`).join('')+'</div>':'')+'</div>'});
+ h+='</div><button class="chip pbtn" data-ap="1">📋 คัดลอกแผนทั้งหมด</button><p class="pnote">คัดจากส่วนลด % สูงสุดและเงื่อนไขที่ตรงกับคุณ จากข้อมูลโค้ดที่ใช้ได้วันนี้ ไม่ใช่การรับประกันยอดที่ประหยัดได้ ตรวจเงื่อนไขของแต่ละโค้ดอีกครั้งก่อนจอง</p>';T.innerHTML=h}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ad],[data-ac],[data-ak],[data-ap]');if(!t)return;const D=t.dataset;
+ if(D.ad!==undefined)AV.dest=AV.dest===D.ad?'':D.ad;
+ else if(D.ac!==undefined){AV.cats.has(D.ac)?AV.cats.delete(D.ac):AV.cats.add(D.ac)}
+ else if(D.ak!==undefined){if(D.ak==='__old')AV.old=!AV.old;else AV.cards.has(D.ak)?AV.cards.delete(D.ak):AV.cards.add(D.ak)}
+ else{copy(planText(),t,'คัดลอกแผนทั้งหมดแล้ว ✓');return}
+ advRender()});
 render();load();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')el('modal').hidden=true});
 </script>
