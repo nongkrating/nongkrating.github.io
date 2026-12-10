@@ -151,7 +151,7 @@ function render(){const all=data.filter(live_).sort(sortF);
  if(dest==='all')h=base.map(card).join('');else{const p=base.filter(i=>i.d.includes(dest)),s=base.filter(i=>!i.d.includes(dest)&&i.d.includes('ทั่วโลก'));
   h=(p.length?`<h2>โค้ดสำหรับ${esc(dest)} (${p.length})</h2>`+p.map(card).join(''):'')+(s.length?`<h2>โค้ดทั่วโลก ใช้กับทริป${esc(dest)}ได้ด้วย (${s.length})</h2><p class="hint">ไม่เจาะจงประเทศ</p>`+s.map(card).join(''):'')}
  el('list').innerHTML=h||(data.length?'<div class="empty">ไม่พบโค้ดในหมวดนี้<br>ลองกด “ทั้งหมด” หรือเลือกตัวกรองอื่นดูนะ</div>':'<div class="empty">'+(err?esc(err)+'<br>กด 🔄 รีเฟรชเพื่อลองใหม่':'กำลังโหลดโค้ดจากชีต...')+'</div>');
- el('stat').textContent=live?`🟢 ข้อมูลอัพเดต · ${at.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}`:(data.length?'🟠 เชื่อมชีตไม่ได้ แสดงข้อมูลที่โหลดไว้ล่าสุด':'🔴 '+(err||'กำลังโหลดจากชีต...'))}
+ el('stat').textContent=live?`🟢 ข้อมูลสดจาก Google Sheet · ${at.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}`:(data.length?'🟠 เชื่อมชีตไม่ได้ แสดงข้อมูลที่โหลดไว้ล่าสุด':'🔴 '+(err||'กำลังโหลดจากชีต...'))}
 const el=id=>document.getElementById(id);
 el('today').textContent=now.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
 async function load(){el('stat').textContent='กำลังโหลดจากชีต...';
@@ -211,7 +211,12 @@ const needCard=i=>CARDS.filter(c=>c[1].test(i.title+' '+i.cond)).map(c=>c[0]);
 function score(i){const f=facts(i);let v=f.pct;if(v==null){const m=i.title.match(/(\d[\d,]*)\s*(?:\.-|บาท|THB)/);v=m?Math.min(15,+m[1].replace(/,/g,'')/100):0}return v+(i.d.includes(AV.dest)?3:0)}
 function pool(c){return data.filter(live_).filter(i=>i.cat===c&&(i.d.includes(AV.dest)||i.d.includes('ทั่วโลก'))&&!(i.startD&&i.startD>now)&&needCard(i).every(k=>AV.cards.has(k))&&(!AV.old||!isNew(i))).sort((a,b)=>score(b)-score(a)||(a.days??9999)-(b.days??9999))}
 function plan(){return[...AV.cats].map(c=>({c,p:pool(c)}))}
-function planText(){return'แผนโค้ดประหยัดทริป '+(AV.dest==='ทั่วโลก'?'':AV.dest)+'\n'+plan().map(x=>x.p[0]?x.c+': '+x.p[0].code+' ('+x.p[0].brand+')':x.c+': -').join('\n')}
+function planText(){const L=['🧳 แผนโค้ดประหยัดทริป'+(AV.dest==='ทั่วโลก'?'':' '+AV.dest),'(ข้อมูล ณ '+now.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+')',''];let n=0;
+ plan().forEach(x=>{const b=x.p[0];if(!b)return;n++;L.push(n+') '+x.c+' — '+b.brand,b.title,'🎟️ โค้ด: '+b.code);if(b.link)L.push('👉 จองผ่านลิงก์: '+b.link);if(b.days!==null&&b.days<=SOON_DAYS)L.push('⏰ ใกล้หมดอายุ (เหลือ '+b.days+' วัน)');L.push('')});
+ if(!n)L.push('ยังไม่มีโค้ดที่ตรงเงื่อนไขตอนนี้','');
+ L.push('* โค้ดมีเงื่อนไข กรุณาอ่านรายละเอียดก่อนใช้ · บางลิงก์เป็นลิงก์แนะนำ (Affiliate) ไม่เพิ่มค่าใช้จ่ายของคุณ');
+ if(/^https?:$/.test(location.protocol))L.push('ดูโค้ดทั้งหมดและเทียบโค้ดได้ที่ '+location.origin+location.pathname);
+ L.push('น้องกระทิง บอกต่อ');return L.join('\n')}
 function advRender(){const all=data.filter(live_),T=el('advBody');if(!all.length){T.innerHTML='<p class="hint">รอข้อมูลจากชีตสักครู่...</p>';return}
  const cnt={};all.forEach(i=>i.d.forEach(x=>cnt[x]=(cnt[x]||0)+1));const ds=Object.keys(cnt).filter(x=>x!=='ทั่วโลก').sort((a,b)=>cnt[b]-cnt[a]);
  const cats=[...new Set(all.map(i=>i.cat))].sort((a,b)=>(CATS.indexOf(a)+1||99)-(CATS.indexOf(b)+1||99)),cards=[...new Set(all.flatMap(needCard))];
@@ -232,12 +237,12 @@ function advRender(){const all=data.filter(live_),T=el('advBody');if(!all.length
    +(b.link?'<a class="go" href="'+esc(b.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>')
    +(b.cond?`<details><summary>ดูเงื่อนไข</summary>${esc(b.cond)}</details>`:'')
    +(alts.length?'<div class="alt">ตัวเลือกอื่น: '+alts.map(o=>`<button class="chip" data-c="${esc(o.code)}" title="${esc(o.title)}">${esc(o.code)}</button>`).join('')+'</div>':'')+'</div>'});
- h+='</div><button class="chip pbtn" data-ap="1">📋 คัดลอกแผนทั้งหมด</button><p class="pnote">คัดจากส่วนลด % สูงสุดและเงื่อนไขที่ตรงกับคุณ จากข้อมูลโค้ดที่ใช้ได้วันนี้ ไม่ใช่การรับประกันยอดที่ประหยัดได้ ตรวจเงื่อนไขของแต่ละโค้ดอีกครั้งก่อนจอง</p>';T.innerHTML=h}
+ h+='</div><button class="chip pbtn" data-ap="1">📋 คัดลอกแผนทั้งหมด เพื่อแชร์ต่อ</button><p class="pnote">คัดจากส่วนลด % สูงสุดและเงื่อนไขที่ตรงกับคุณ จากข้อมูลโค้ดที่ใช้ได้วันนี้ ไม่ใช่การรับประกันยอดที่ประหยัดได้ ตรวจเงื่อนไขของแต่ละโค้ดอีกครั้งก่อนจอง</p>';T.innerHTML=h}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ad],[data-ac],[data-ak],[data-ap]');if(!t)return;const D=t.dataset;
  if(D.ad!==undefined)AV.dest=AV.dest===D.ad?'':D.ad;
  else if(D.ac!==undefined){AV.cats.has(D.ac)?AV.cats.delete(D.ac):AV.cats.add(D.ac)}
  else if(D.ak!==undefined){if(D.ak==='__old')AV.old=!AV.old;else AV.cards.has(D.ak)?AV.cards.delete(D.ak):AV.cards.add(D.ak)}
- else{copy(planText(),t,'คัดลอกแผนทั้งหมดแล้ว ✓');return}
+ else{copy(planText(),t,'คัดลอกแผนพร้อมลิงก์แล้ว ✓ นำไปแชร์ต่อได้เลย');return}
  advRender()});
 render();load();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')el('modal').hidden=true});
