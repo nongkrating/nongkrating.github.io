@@ -119,8 +119,8 @@ function csv(t){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){con
 const DEBUG=/[?&]debug\b/.test(location.search);
 function okLink(u){u=(u||'').trim();if(!/^https:\/\//.test(u))return '';try{const a=new URL(u),b=new URL(location.href);if(a.origin===b.origin&&a.pathname===b.pathname)return ''}catch(e){return ''}return u}
 function build(o){const info=(o.info||'').replace(/[【】]/g,'').replace(/\s+/g,' ').trim(),cond=(o.cond||'').replace(/<br\s*\/?>/g,' ').replace(/\s+/g,' ').trim(),brand=(o.brand||'').trim(),
- dst=(o.dest||'').split(/[,،/、]+/).map(x=>x.trim()).filter(Boolean),ct=(o.cat||'').trim();
- return mk({brand,code:String(o.code).trim(),title:info,info:'',cond,exp:o.exp||'',start:o.start||'',link:okLink(o.link),rawLink:(o.link||'').trim(),cat:ct?normCat(ct):inferCat(info),d:dst.length?dst:inferDest(info+' '+brand+' '+cond.slice(0,200)),big:isBig(info)})}
+ dst=(o.dest||'').split(/[,،/、]+/).map(x=>x.trim()).filter(Boolean).map(x=>/ทั่วโลก|ทุกประเทศ|ทั่วไป|ทุกที่|ทั้งหมด|global|worldwide|^all$/i.test(x)?'ทั่วโลก':x),ct=(o.cat||'').trim();
+ return mk({brand,code:String(o.code).trim(),title:info,info:'',cond,exp:o.exp||'',start:o.start||'',link:okLink(o.link),rawLink:(o.link||'').trim(),cat:ct?normCat(ct):inferCat(info+' '+brand),d:dst.length?dst:inferDest(info+' '+brand),big:isBig(info)})}
 // อ่านจาก CSV ของชีตสาธารณะ: ลิงก์มาจากคอลัมน์ I (ลำดับที่ 9) เสมอ
 function fromSheet(rows){const h=rows.findIndex(r=>r.some(x=>/รหัสโปรโมชั่น/.test(x)));if(h<0)throw new Error('no header');
  const H=rows[h],ix=k=>H.findIndex(x=>x.includes(k)),c={b:ix('แบรนด์'),code:ix('รหัสโปรโมชั่น'),info:ix('ข้อมูลส่วนลด'),cond:ix('เงื่อนไข'),exp:ix('ใช้ได้ถึง'),cat:ix('หมวด'),dest:ix('จุดหมาย'),start:ix('วันเริ่ม')};
@@ -138,7 +138,7 @@ function card(i){const nw=i.since!==null&&i.since>=0&&i.since<=NEW_DAYS,fut=i.st
 ${nw?'<span class="badge n">✨ มาใหม่</span>':''}${fut?`<span class="badge w">เริ่ม ${i.startD.getDate()}/${i.startD.getMonth()+1}</span>`:''}
 <h3>${esc(i.title)}</h3>${i.info?`<p>${esc(i.info)}</p>`:''}${i.cond?`<details><summary>ดูเงื่อนไข</summary>${esc(i.cond)}</details>`:''}
 <div class="code"><div><small>รหัสส่วนลด</small><b>${esc(i.code)}</b></div><button class="copy" data-c="${esc(i.code)}">คัดลอกโค้ด</button></div>
-${i.link?'<a class="go" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>'}${DEBUG?'<div class="dbg">link: '+esc(i.rawLink||'(ว่าง)')+(i.link?'':' → ถูกปฏิเสธ')+'</div>':''}<button class="cmp" data-x="${esc(i.code)}" aria-pressed="${cmp.includes(i.code)}">${cmp.includes(i.code)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด'}</button></article>`}
+${i.link?'<a class="go" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>'}${DEBUG?'<div class="dbg">link: '+esc(i.rawLink||'(ว่าง)')+(i.link?'':' → ถูกปฏิเสธ')+' | หมวด: '+esc(i.cat)+' | จุดหมาย: '+esc(i.d.join(', '))+'</div>':''}<button class="cmp" data-x="${esc(i.code)}" aria-pressed="${cmp.includes(i.code)}">${cmp.includes(i.code)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด'}</button></article>`}
 function render(){const all=data.filter(live_).sort(sortF);
  advRender();
  const f=TABS.find(t=>t[0]===tab)[2],cats=[...new Set(all.map(i=>i.cat))].sort((a,b)=>(CATS.indexOf(a)+1||99)-(CATS.indexOf(b)+1||99));
@@ -210,9 +210,15 @@ const CARDS=[['SCB PLANET',/scb\s*planet/i],['ttb',/\bttb\b/i]];
 const needCard=i=>CARDS.filter(c=>c[1].test(i.title+' '+i.cond)).map(c=>c[0]);
 function score(i){const f=facts(i);let v=f.pct;if(v==null){const m=i.title.match(/(\d[\d,]*)\s*(?:\.-|บาท|THB)/);v=m?Math.min(15,+m[1].replace(/,/g,'')/100):0}return v+(i.d.includes(AV.dest)?3:0)}
 function pool(c){return data.filter(live_).filter(i=>i.cat===c&&(i.d.includes(AV.dest)||i.d.includes('ทั่วโลก'))&&!(i.startD&&i.startD>now)&&needCard(i).every(k=>AV.cards.has(k))&&(!AV.old||!isNew(i))).sort((a,b)=>score(b)-score(a)||(a.days??9999)-(b.days??9999))}
-function plan(){return[...AV.cats].map(c=>({c,p:pool(c)}))}
+const cbx=o=>`<div class="code"><div><small>รหัสส่วนลด</small><b>${esc(o.code)}</b></div><button class="copy" data-c="${esc(o.code)}">คัดลอกโค้ด</button></div>`;
+function plan(){return[...AV.cats].map(c=>{const g=new Map();pool(c).forEach(i=>{if(!g.has(i.brand))g.set(i.brand,[]);g.get(i.brand).push(i)});
+ const ref=(x,y)=>(x.title+' '+x.cond).toLowerCase().includes(y.code.toLowerCase());
+ return{c,gs:[...g.values()].slice(0,3).map(m=>{const b=m[0],r=m.slice(1),st=r.filter(o=>ref(b,o)||ref(o,b));return{b,st,alts:r.filter(o=>!st.includes(o)).slice(0,3)}})}})}
 function planText(){const L=['🧳 แผนโค้ดประหยัดทริป'+(AV.dest==='ทั่วโลก'?'':' '+AV.dest),'(ข้อมูล ณ '+now.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+')',''];let n=0;
- plan().forEach(x=>{const b=x.p[0];if(!b)return;n++;L.push(n+') '+x.c+' — '+b.brand,b.title,'🎟️ โค้ด: '+b.code);if(b.link)L.push('👉 จองผ่านลิงก์: '+b.link);if(b.days!==null&&b.days<=SOON_DAYS)L.push('⏰ ใกล้หมดอายุ (เหลือ '+b.days+' วัน)');L.push('')});
+ plan().forEach(x=>x.gs.forEach(g=>{n++;const all=[g.b,...g.st];L.push(n+') '+x.c+' — '+g.b.brand,g.b.title);
+  if(g.st.length){L.push('🎟️ ใช้ซ้อนกัน: '+all.map(o=>o.code).join(' + '));g.st.forEach(o=>L.push('   • '+o.code+': '+o.title))}else L.push('🎟️ โค้ด: '+g.b.code);
+  if(g.b.link)L.push('👉 จองผ่านลิงก์: '+g.b.link);
+  const ds=all.map(o=>o.days).filter(d=>d!==null);if(ds.length&&Math.min(...ds)<=SOON_DAYS)L.push('⏰ ใกล้หมดอายุ (เหลือ '+Math.min(...ds)+' วัน)');L.push('')}));
  if(!n)L.push('ยังไม่มีโค้ดที่ตรงเงื่อนไขตอนนี้','');
  L.push('* โค้ดมีเงื่อนไข กรุณาอ่านรายละเอียดก่อนใช้ · บางลิงก์เป็นลิงก์แนะนำ (Affiliate) ไม่เพิ่มค่าใช้จ่ายของคุณ');
  if(/^https?:$/.test(location.protocol))L.push('ดูโค้ดทั้งหมดและเทียบโค้ดได้ที่ '+location.origin+location.pathname);
@@ -226,17 +232,16 @@ function advRender(){const all=data.filter(live_),T=el('advBody');if(!all.length
   +'<div class="ag">2) ต้องการโค้ดอะไรบ้าง? (เลือกได้หลายข้อ)</div><div class="chips">'+cats.map(c=>ch('data-ac',c,AV.cats.has(c),c)).join('')+'</div>';
  h+='<div class="ag">3) เงื่อนไขของคุณ (ไม่เลือก = ไม่มีบัตร / เป็นลูกค้าใหม่)</div><div class="chips">'+cards.map(c=>ch('data-ak',c,AV.cards.has(c),'มีบัตร '+c)).join('')+ch('data-ak','__old',AV.old,'เคยจองกับเจ้านี้แล้ว (ไม่ใช่ลูกค้าใหม่)')+'</div>';
  if(!AV.dest||!AV.cats.size){h+='<p class="hint" style="margin-top:14px">เลือกปลายทางและสิ่งที่ต้องการ แล้วแผนจะขึ้นตรงนี้</p>';T.innerHTML=h;return}
- const pl=plan();h+='<div class="ag">แผนที่แนะนำ'+(AV.dest==='ทั่วโลก'?'':' · '+esc(AV.dest))+'</div><div class="plan">';
- pl.forEach(({c,p})=>{if(!p.length){h+=`<div class="pi"><h4>${esc(c)}</h4><div class="alt" style="margin:0">ยังไม่มีโค้ดที่ตรงเงื่อนไขตอนนี้</div></div>`;return}
-  const b=p[0],combo=p.slice(1).filter(o=>(b.title+' '+b.cond).toLowerCase().includes(o.code.toLowerCase())||(o.title+' '+o.cond).toLowerCase().includes(b.code.toLowerCase())),alts=p.slice(1,4);
-  h+=`<div class="pi"><h4>${esc(c)}</h4><div><span class="brand">${esc(b.brand)}</span> ${badge(b)}</div><div class="t">${esc(b.title)}</div>`
-   +(b.days!==null&&b.days<=SOON_DAYS?'<div class="sum w">⚠️ ใกล้หมดอายุ ควรจองก่อน</div>':'')
+ const pl=plan();h+='<div class="ag">แผนที่แนะนำ'+(AV.dest==='ทั่วโลก'?'':' · '+esc(AV.dest))+'</div>'+(AV.dest==='ทั่วโลก'?'':'<p class="hint" style="margin:0 0 4px">รวมโค้ดเฉพาะ'+esc(AV.dest)+' และโค้ดที่ใช้ได้ทั่วไป (ทุกประเทศ)</p>')+'<div class="plan">';
+ pl.forEach(({c,gs})=>{if(!gs.length){h+=`<div class="pi"><h4>${esc(c)}</h4><div class="alt" style="margin:0">ยังไม่มีโค้ดที่ตรงเงื่อนไขตอนนี้</div></div>`;return}
+  gs.forEach((g,gi)=>{const b=g.b,ds=[b,...g.st].map(o=>o.days).filter(d=>d!==null),dm=ds.length?Math.min(...ds):null,cd=[b,...g.st].filter(o=>o.cond);
+   h+=`<div class="pi"><h4>${esc(c)} · ${gi?'ตัวเลือกจากเจ้าอื่น':'⭐ แนะนำ'}${AV.dest!=='ทั่วโลก'&&!b.d.includes(AV.dest)?' · 🌍 ใช้ได้ทั่วไป':''}</h4><div><span class="brand">${esc(b.brand)}</span> ${badge(b)}</div><div class="t">${esc(b.title)}</div>`
+   +(dm!==null&&dm<=SOON_DAYS?'<div class="sum w">⚠️ ใกล้หมดอายุ ควรจองก่อน</div>':'')
    +(isNew(b)?'<div class="sum">🆕 โค้ดนี้สำหรับลูกค้าใหม่ / จองครั้งแรกเท่านั้น</div>':'')
-   +(combo.length?`<div class="sum">🔗 อาจใช้ซ้อนกับ <b>${combo.map(o=>esc(o.code)).join(', ')}</b> ได้ (เงื่อนไขอ้างถึงกัน) ตรวจเงื่อนไขก่อนใช้</div>`:'')
-   +`<div class="code"><div><small>รหัสส่วนลด</small><b>${esc(b.code)}</b></div><button class="copy" data-c="${esc(b.code)}">คัดลอกโค้ด</button></div>`
+   +cbx(b)+g.st.map(o=>`<div class="sum">🔗 ใช้ซ้อนกันได้: ${esc(o.title)}${isNew(o)?' (🆕 ลูกค้าใหม่/ครั้งแรก)':''}</div>`+cbx(o)).join('')
    +(b.link?'<a class="go" href="'+esc(b.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>')
-   +(b.cond?`<details><summary>ดูเงื่อนไข</summary>${esc(b.cond)}</details>`:'')
-   +(alts.length?'<div class="alt">ตัวเลือกอื่น: '+alts.map(o=>`<button class="chip" data-c="${esc(o.code)}" title="${esc(o.title)}">${esc(o.code)}</button>`).join('')+'</div>':'')+'</div>'});
+   +(cd.length?`<details><summary>ดูเงื่อนไข</summary>${cd.map(o=>esc(o.code)+': '+esc(o.cond)).join('<br>')}</details>`:'')
+   +(g.alts.length?'<div class="alt">โค้ดอื่นของเจ้านี้: '+g.alts.map(o=>`<button class="chip" data-c="${esc(o.code)}" title="${esc(o.title)}">${esc(o.code)}</button>`).join('')+'</div>':'')+'</div>'})});
  h+='</div><button class="chip pbtn" data-ap="1">📋 คัดลอกแผนทั้งหมด เพื่อแชร์ต่อ</button><p class="pnote">คัดจากส่วนลด % สูงสุดและเงื่อนไขที่ตรงกับคุณ จากข้อมูลโค้ดที่ใช้ได้วันนี้ ไม่ใช่การรับประกันยอดที่ประหยัดได้ ตรวจเงื่อนไขของแต่ละโค้ดอีกครั้งก่อนจอง</p>';T.innerHTML=h}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ad],[data-ac],[data-ak],[data-ap]');if(!t)return;const D=t.dataset;
  if(D.ad!==undefined)AV.dest=AV.dest===D.ad?'':D.ad;
