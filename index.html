@@ -100,7 +100,7 @@ footer{max-width:640px;margin:24px auto 0}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const SHEET_ID='1pzLCtOLOWaYaKySQmlgi3vWwCoWydiRnSBwreOkHu30',GID='674314669',NEW_DAYS=5,SOON_DAYS=7;
-// URL ของ Apps Script Web App (https://script.google.com/macros/s/AKfycbxybwaSQwuInyhVaVt55L9c2RVOwD1qkOw817n-L03m3gVUfIrIdAsAFJTEmlonzBrDSg/exec) ถ้าเว้นว่างจะลองอ่านชีตสาธารณะแทน
+// URL ของ Apps Script Web App (https://script.google.com/macros/s/AKfycbxyrgjG7Myd6VwPMv2PjinjHDKVMvZIKbpGr0OWljlmmlKeDusvefoLZV4GiHQAdjEsUA/exec) ถ้าเว้นว่างจะลองอ่านชีตสาธารณะแทน
 const API_URL='https://script.google.com/macros/s/AKfycbxyrgjG7Myd6VwPMv2PjinjHDKVMvZIKbpGr0OWljlmmlKeDusvefoLZV4GiHQAdjEsUA/exec';
 const URLS=[`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}`,`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`];
 const PARENT={'โตเกียว':'ญี่ปุ่น','โอซาก้า':'ญี่ปุ่น','คิวชู':'ญี่ปุ่น','เกียวโต':'ญี่ปุ่น','ฟุกุโอกะ':'ญี่ปุ่น','เบปปุ':'ญี่ปุ่น','ฮอกไกโด':'ญี่ปุ่น','ปีนัง':'มาเลเซีย','กัวลาลัมเปอร์':'มาเลเซีย','เซินเจิ้น':'จีน','จูไห่':'จีน','เซี่ยงไฮ้':'จีน','ปักกิ่ง':'จีน','สหราชอาณาจักร':'ยุโรป'};
@@ -160,7 +160,7 @@ function card(i){const nw=isNewStart(i),fut=i.startAbs&&i.startAbs>now,tv=isTrav
 ${nw?'<span class="badge n">✨ มาใหม่</span>':''}${fut?`<span class="badge w">เริ่ม ${esc(i.startAbs.toLocaleDateString('th-TH',{day:'numeric',month:'short',timeZone:'Asia/Bangkok'}))}</span>`:''}${plat(i)}
 ${i.info?`<div class="disc">${esc(i.info)}</div>`:''}<h3>${esc(i.title)}</h3>${i.cond||exclH(i)?`<details><summary>ดูเงื่อนไข</summary>${esc(i.cond)}${exclH(i)}</details>`:''}
 ${i.hasCode?cbx(i):'<div class="sum">'+(tv?'✅ ไม่ต้องใช้โค้ด กดรับสิทธิ์ผ่านลิงก์':'🔗 ไม่ต้องใช้โค้ด กดลิงก์เพื่อดูโปรโมชั่น')+'</div>'}
-${i.link?'<a class="go" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">'+GO(i)+'</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>'}${DEBUG?'<div class="dbg">link: '+esc(i.rawLink||'(ว่าง)')+(i.link?'':' → ถูกปฏิเสธ')+' | กลุ่ม: '+esc(i.group)+' | หมวด: '+esc(i.cat)+' | จุดหมาย: '+esc(i.d.join(', '))+'</div>':''}${i.hasCode&&tv?`<button class="cmp" data-x="${esc(i.code)}" aria-pressed="${cmp.includes(i.code)}">${cmp.includes(i.code)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด'}</button>`:''}</article>`}
+${i.link?'<a class="go" data-ix="'+data.indexOf(i)+'" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">'+GO(i)+'</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>'}${DEBUG?'<div class="dbg">link: '+esc(i.rawLink||'(ว่าง)')+(i.link?'':' → ถูกปฏิเสธ')+' | กลุ่ม: '+esc(i.group)+' | หมวด: '+esc(i.cat)+' | จุดหมาย: '+esc(i.d.join(', '))+'</div>':''}${i.hasCode&&tv?`<button class="cmp" data-x="${esc(i.code)}" aria-pressed="${cmp.includes(i.code)}">${cmp.includes(i.code)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด'}</button>`:''}</article>`}
 const prepLabel=g=>/ช้อป/.test(g)?'🛍️ ช้อปปิ้ง':/บิว|สุขภาพ|บริการ|ความงาม|สปา/.test(g)?'💄 ทำสวยหล่อ':'✨ '+g;
 function statUpd(){el('stat').textContent=live?`🟢 ข้อมูลสดจาก Google Sheet · ${at.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}`:(data.length?'🟠 เชื่อมชีตไม่ได้ แสดงข้อมูลที่โหลดไว้ล่าสุด':'🔴 '+(err||'กำลังโหลดจากชีต...'))}
 function segUpd(){const L=data.filter(live_),t=L.filter(isTravel).length,p=L.length-t,P=view==='prep';
@@ -199,7 +199,7 @@ async function copy(c,b,m){const o=b.textContent;let ok=false;try{await navigato
  if(!ok){try{const t=document.createElement('textarea');t.value=c;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e){}}
  say(ok?(m||`คัดลอกโค้ด ${c} แล้ว ✓ นำไปวางตอนชำระเงิน`):`กดค้างที่โค้ด ${c} เพื่อคัดลอก`);if(ok){b.textContent='คัดลอกแล้ว ✓';setTimeout(()=>b.textContent=o,1800)}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]'),d=e.target.closest('[data-d]'),k=e.target.closest('[data-k]'),c=e.target.closest('[data-c]');
- if(t){tab=t.dataset.t;render()}else if(d){dest=d.dataset.d;render()}else if(k){cat=k.dataset.k;render()}else if(c)copy(c.dataset.c,c);else if(e.target.closest('#ref'))load()});
+ if(t){tab=t.dataset.t;render()}else if(d){dest=d.dataset.d;render()}else if(k){cat=k.dataset.k;render()}else if(c){trkCopy(c);copy(c.dataset.c,c)}else if(e.target.closest('#ref'))load()});
 
 let cmp=[];const NUM='\\d[\\d,]*(?:\\.\\d+)?';
 const U=u=>!u||u==='.-'?'บาท':u;
@@ -214,13 +214,13 @@ function openCmp(){const it=cmp.map(c=>data.find(x=>x.code===c)).filter(Boolean)
  if(cats.size>1)sum.push('<div class="sum w">⚠️ เทียบข้ามประเภท (ซิม/โรงแรม/ประกัน ฯลฯ) ใช้ดูภาพรวมได้ แต่ไม่ใช่สินค้าเดียวกัน</div>');
  if(bi>=0&&F.filter(f=>f.pct===mx).length===1)sum.push(`<div class="sum">⭐ ลด % สูงสุด: <b>${esc(it[bi].code)}</b> (${esc(F[bi].disc)}) · อย่าลืมดูเพดานลดและขั้นต่ำด้วย ส่วนลด % สูงกว่าไม่ได้ประหยัดกว่าเสมอ</div>`);
  const row=(n,k,best)=>`<tr><td>${n}</td>${F.map((f,j)=>`<td class="${best&&best(f)?'best':''}">${esc(f[k])}</td>`).join('')}</tr>`;
- el('mbody').innerHTML=sum.join('')+`<div class="tw"><table><tr><td></td>${it.map(i=>`<th>${esc(i.brand)}<br><b>${esc(i.code)}</b><br><button class="mini cp" data-c="${esc(i.code)}">คัดลอกโค้ด</button> ${i.link?'<a class="mini" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">จอง ↗</a>':''}</th>`).join('')}</tr>
+ el('mbody').innerHTML=sum.join('')+`<div class="tw"><table><tr><td></td>${it.map(i=>`<th>${esc(i.brand)}<br><b>${esc(i.code)}</b><br><button class="mini cp" data-c="${esc(i.code)}">คัดลอกโค้ด</button> ${i.link?'<a class="mini" data-ix="'+data.indexOf(i)+'" href="'+esc(i.link)+'" target="_blank" rel="noopener noreferrer">จอง ↗</a>':''}</th>`).join('')}</tr>
 <tr><td>ประเภท</td>${it.map(i=>`<td>${esc(i.cat)}</td>`).join('')}</tr>${row('ส่วนลด','disc',f=>f.pct===mx&&mx>=0&&F.filter(x=>x.pct===mx).length===1)}${row('ลดสูงสุด','cap')}${row('ขั้นต่ำ','min')}${row('สิทธิ์ใช้','use')}${row('หมดอายุ','left',f=>f.dd===md&&F.filter(x=>x.dd===md).length===1)}
 <tr><td>จุดหมาย</td>${it.map(i=>`<td>${esc(i.d.slice(0,3).join(', '))}</td>`).join('')}</tr></table></div>`;el('modal').hidden=false}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');
  if(x){const c=x.dataset.x,k=cmp.indexOf(c);if(k>=0)cmp.splice(k,1);else if(cmp.length>=3){say('เทียบได้สูงสุด 3 โค้ด');return}else cmp.push(c);x.setAttribute('aria-pressed',cmp.includes(c));x.textContent=cmp.includes(c)?'✓ เลือกเทียบแล้ว':'⚖️ เทียบโค้ด';bar()}
  else if(e.target.closest('#copen'))openCmp();else if(e.target.closest('#cclr')){cmp=[];render();bar()}else if(e.target.closest('#mclose')||e.target===el('modal'))el('modal').hidden=true});
-const SOCIAL=[['Lemon8','https://www.lemon8-app.com/@nongkrating.boktor?impr_id=null&could_share_user_cnt=0&page_name=self_homepage&share_type=url&click_position=share_icon&_r=1&_t=MGcEDPTT2iKnXsWduYXIjgRF2k3H%2BuAKV9G3xF4wIZJ0w03zKUEWr3jkqRwqw%2Ft7ps16iF5W3HuX5O5bWf%2BRbCFfefpr2POPH%2FUPP9wgwRkGA39BB91lBBBQlwHDnaltjzcKcBewMHKt&region=th&share_platform=copy'],['TikTok','https://www.tiktok.com/@nongkrating.boktor?is_from_webapp=1&sender_device=pc'],['Blockdit','https://www.blockdit.com/nongkrating.boktor'],['LINE OpenChat','https://line.me/ti/g2/QNkQa1i516yTTSg3RHo6fNDdMvEa-DGQXu_rcA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default']];
+const SOCIAL=[['Lemon8','https://s.lemon8-app.com/al/GgNQwxpwhy'],['TikTok','https://www.tiktok.com/@nongkrating.boktor?is_from_webapp=1&sender_device=pc'],['Blockdit','https://www.blockdit.com/nongkrating.boktor'],['LINE OpenChat','https://line.me/ti/g2/QNkQa1i516yTTSg3RHo6fNDdMvEa-DGQXu_rcA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default']];
 el_soc();function el_soc(){document.getElementById('soc').innerHTML=SOCIAL.map(x=>'<a class="sb" href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>').join('')}
 const root=document.documentElement;
 function applyTheme(m){if(m==='light'||m==='dark')root.setAttribute('data-theme',m);else root.removeAttribute('data-theme');
@@ -230,7 +230,7 @@ applyTheme(savedTheme);
 el('thm').addEventListener('click',()=>{const m=el('thm').dataset.dark==='true'?'light':'dark';applyTheme(m);try{localStorage.setItem('theme',m)}catch(e){}});
 try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{if(!root.getAttribute('data-theme'))applyTheme(null)})}catch(e){}
 // เปิดลิงก์ภายนอกในแท็บใหม่เสมอ (ถ้าเบราว์เซอร์บล็อกแท็บใหม่ จะเปิดในหน้าบนสุดแทน ไม่เด้งกลับหน้าเดิม)
-document.addEventListener('click',e=>{const a=e.target.closest('a[target="_blank"]');if(!a||!a.href)return;e.preventDefault();
+document.addEventListener('click',e=>{const a=e.target.closest('a[target="_blank"]');if(!a||!a.href)return;e.preventDefault();trk(a);
  let w=null;try{w=window.open(a.href,'_blank')}catch(_){}
  if(w){try{w.opener=null}catch(_){}return}
  try{(window.top||window).location.assign(a.href)}catch(_){try{location.assign(a.href)}catch(__){}}});
@@ -271,7 +271,7 @@ function advRender(){const all=data.filter(live_).filter(isTravel),T=el('advBody
    +(dm!==null&&dm<=SOON_DAYS?'<div class="sum w">⚠️ ใกล้หมดอายุ ควรจองก่อน</div>':'')
    +(isNew(b)?'<div class="sum">🆕 โค้ดนี้สำหรับลูกค้าใหม่ / จองครั้งแรกเท่านั้น</div>':'')
    +cbx(b)+g.st.map(o=>`<div class="sum">🔗 ใช้ซ้อนกันได้: ${esc(o.title)}${isNew(o)?' (🆕 ลูกค้าใหม่/ครั้งแรก)':''}</div>`+cbx(o)).join('')
-   +(b.link?'<a class="go" href="'+esc(b.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>')
+   +(b.link?'<a class="go" data-ix="'+data.indexOf(b)+'" href="'+esc(b.link)+'" target="_blank" rel="noopener noreferrer">จองผ่านลิงก์ ↗</a>':'<div class="go off">ลิงก์จองกำลังอัปเดต</div>')
    +(cd.length?`<details><summary>ดูเงื่อนไข</summary>${cd.map(o=>esc(o.code||o.brand)+': '+esc(o.cond)+exclH(o)).join('<br><br>')}</details>`:'')
    +(g.alts.length?'<div class="alt">โค้ดอื่นของเจ้านี้: '+g.alts.map(o=>`<button class="chip" data-c="${esc(o.code)}" title="${esc(o.title)}">${esc(o.code)}</button>`).join('')+'</div>':'')+'</div>'})});
  h+='</div><button class="chip pbtn" data-ap="1">📋 คัดลอกแผนทั้งหมด เพื่อแชร์ต่อ</button><p class="pnote">คัดจากส่วนลด % สูงสุดและเงื่อนไขที่ตรงกับคุณ จากข้อมูลโค้ดที่ใช้ได้วันนี้ ไม่ใช่การรับประกันยอดที่ประหยัดได้ ตรวจเงื่อนไขของแต่ละโค้ดอีกครั้งก่อนจอง</p>';T.innerHTML=h}
@@ -279,9 +279,23 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ad],[data-
  if(D.ad!==undefined)AV.dest=AV.dest===D.ad?'':D.ad;
  else if(D.ac!==undefined){AV.cats.has(D.ac)?AV.cats.delete(D.ac):AV.cats.add(D.ac)}
  else if(D.ak!==undefined){if(D.ak==='__old')AV.old=!AV.old;else AV.cards.has(D.ak)?AV.cards.delete(D.ak):AV.cards.add(D.ak)}
- else{copy(planText(),t,'คัดลอกแผนพร้อมลิงก์แล้ว ✓ นำไปแชร์ต่อได้เลย');return}
+ else{track('คัดลอกแผน',null,'ผู้ช่วยจัดเซ็ต');copy(planText(),t,'คัดลอกแผนพร้อมลิงก์แล้ว ✓ นำไปแชร์ต่อได้เลย');return}
  advRender()});
 document.addEventListener('click',e=>{const v=e.target.closest('[data-v]');if(!v)return;view=v.dataset.v;render()});
+// ===== นับคลิก: ส่งไปที่ Apps Script เดิม (doPost) ไม่เก็บข้อมูลส่วนตัว ไม่ทำให้การเปิดลิงก์ช้าลง =====
+// เปิดเว็บด้วย ?notrack=1 เพื่อไม่นับคลิกของตัวเองในเบราว์เซอร์นั้น (?notrack=0 เพื่อยกเลิก)
+try{if(/[?&]notrack=1/.test(location.search))localStorage.setItem('notrack','1');if(/[?&]notrack=0/.test(location.search))localStorage.removeItem('notrack')}catch(e){}
+const NOTRACK=(()=>{try{return localStorage.getItem('notrack')==='1'}catch(e){return false}})();
+let lastTk='',lastTkAt=0;
+const secOf=n=>n&&n.closest?(n.closest('#modal')?'หน้าเปรียบเทียบ':n.closest('#advBody')?'ผู้ช่วยจัดเซ็ต':view==='prep'?'เตรียมตัวเที่ยวเพิ่มเติม':'การ์ดปกติ'):'';
+function track(type,i,sec){if(!API_URL||DEBUG||NOTRACK)return;try{const d=sec==='ผู้ช่วยจัดเซ็ต'?AV.dest:(dest==='all'?'':dest),p={t:type,s:sec,dd:d==='ทั่วโลก'?'':d,dv:matchMedia('(max-width:679px)').matches?'มือถือ':'คอม'};
+ if(i){p.b=i.brand;p.c=i.code;p.g=i.group;p.k=i.cat;p.l=i.link;p.x=i.expAbs?i.expAbs.toISOString().slice(0,10):''}
+ const key=type+'|'+(i?i.brand+i.code:'')+'|'+sec,t=Date.now();if(key===lastTk&&t-lastTkAt<2000)return;lastTk=key;lastTkAt=t;
+ const body=JSON.stringify(p);if(navigator.sendBeacon&&navigator.sendBeacon(API_URL,new Blob([body],{type:'text/plain;charset=UTF-8'})))return;
+ fetch(API_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=UTF-8'},body}).catch(()=>{})}catch(e){}}
+function trk(a){if(a.classList.contains('sb')){track('ช่องทางติดตาม',{brand:a.textContent.trim(),link:a.href},'ท้ายหน้า');return}
+ if(a.dataset.ix!==undefined){const i=data[+a.dataset.ix];if(i)track('จองผ่านลิงก์',i,secOf(a))}}
+function trkCopy(n){const i=data.find(x=>x.code===n.dataset.c);if(i)track('คัดลอกโค้ด',i,secOf(n))}
 render();load();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')el('modal').hidden=true});
 </script>
